@@ -38,4 +38,4 @@ All access to the device is via HTTP on port 80. For example if you surf http://
 * [Programming Interface](https://github.com/outofmbufs/arduino-datamon/wiki/Programming-Interface)
 * [Reading Data With a Browser](https://github.com/outofmbufs/arduino-datamon/wiki/Browser-Interface)
 * [JSON Interface](https://github.com/outofmbufs/arduino-datamon/wiki/JSON)
-* [Miscellaneous Commands](https://github.com/outofmbufs/arduino-datamon/wiki/Miscellaneous Commands)
+* [Administration Commands](https://github.com/outofmbufs/arduino-datamon/wiki/Administration)
