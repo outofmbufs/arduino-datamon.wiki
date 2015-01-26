@@ -8,4 +8,4 @@ The sensor implements a web server. Assuming your arduino's hostname is "monitor
 * http://monitor/m - displays a memory report.
 * http://p - displays the program table.
 
-In addition to the display commands, several administrative functions can be invoked via browser access. See [Administration and Programming](https://github.com/outofmbufs/arduino-datamon/wiki/Administration-and-Programming).
+In addition to the display commands, several administrative functions can be invoked via browser access. See [Administration](https://github.com/outofmbufs/arduino-datamon/wiki/Administration) and [Programming](https://github.com/outofmbufs/arduino-datamon/wiki/Programming-Interface).
