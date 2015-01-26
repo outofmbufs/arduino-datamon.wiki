@@ -59,3 +59,5 @@ The `Type` is always SAMPLE. For future expansion you should probably check for 
 
 It may be tempting to "just know" that the JSON object for pin N is at URL `/j/N` (e.g., `/j/2` for pin 2) but it is much better form to fetch the top-level JSON object from `/j` and use the entries within it to find the URLs for the pin-specific objects.
 
+## Reminder about DeltaT
+The software computes the DeltaT value for you so that you don't have to worry about "getting it right" when the timestamp values wrap-around. DeltaT is always correct. If you instead decide to perform the subtraction of two absolute time stamps yourself, be careful to make sure you handle the wrap-around case correctly.
