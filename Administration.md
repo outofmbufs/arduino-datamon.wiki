@@ -8,7 +8,9 @@ The following URLs perform administrative functions on the device. There is no s
 ## About mac addresses
 You should modify the code and enter in the mac address that came with your Ethernet shield. If for some reason you do not have a mac address then you can just make one up (at your own risk); follow the guidelines in the comments in the code.
 
-The first time you fire up this sketch on an arduino it will look for a "magic string" in the EEPROM indicating that a prior bootup of this code saved a mac address in EEPROM. If it finds the magic string then it will use the mac address found in EEPROM. Thus, the very first time you load and boot this on an arduino the appropriate mac address (if you entered it into the code) will be programmed and remembered thereafter. If you forgot to enter in a mac address, or if you have more than one arduino running this code, or for whatever other reason you might need to someday change the mac address, here is the recommended procedure.
+Every time the code boots up it will look for a "magic string" in the EEPROM indicating that a prior bootup of this code saved a mac address in EEPROM. Obviously the first time you ever run this code it won't find that magic string, and will use the mac address programmed into the source code. It will then write that mac address into the EEPROM. Subsequent boot ups will use the EEPROM mac address and will **not** use the mac[] address in the source code. This is on purpose so that one set of firmware can be used to program multiple devices but each with its own mac[] address (albeit the mechanism for supporting this is pretty damn clumsy).
+
+Once you have the magic number in the EEPROM indicating a stored mac address is present, there is only one way to change the mac address if you need to:
 
 1. Edit the source code and put the correct EEPROM value into the mac[] bytes array.
 1. Load this code onto your arduino. Note: this will NOT, by itself, change the mac address as the mac address will still be coming from EEPROM (unless this is your first time ever loading the code, in which case you are now done).
