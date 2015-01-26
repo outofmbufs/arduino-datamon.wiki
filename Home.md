@@ -14,23 +14,6 @@ where:
 
 The goal of packing the data this way is to maximize the number of samples that can be stored in the ring buffer even on small (standard) 2K RAM Arduino boards. Currently the ring buffer can hold 248 entries (992 bytes of memory) even on a 2K Arduino (the remainder of memory being needed for program stack, HTTP/network buffers, etc).
 
-## Event Programming
-The readings go into the ring buffer based on an event program which operates either in ANALOG mode or DIGITAL mode.
-
-In ANALOG ("SAMPLE_LEVEL") mode, samples are only recorded ("trigger") if they meet these criteria:
-* at least `timeThreshold` msecs has elapsed since last trigger
-* the value has changed by at least `deltaThreshold`
-
-In DIGITAL ("SAMPLE_DIGITAL") mode, samples are only recorded if:
-* at least `timeThreshold` msecs has elapsed since last trigger
-* if current state is Low, the value is greater than or equal to `digitalHigh`
-* if current state is High, the value is less than or equal to `digitalLow`
-
-This allows you to implement digital hysteresis if desired by setting different thresholds for low->high vs high->low transition. Of course you can set both thresholds to be identical if that makes sense for your application.
-
-In either mode a sample will be recorded at least every "timeMax" milliseconds. By default, timeMax is set to a number that is just below the time wraparound maximum (approximately 18 hours). This covers the case where an input doesn't trigger for longer than the wraparound time. If we didn't force a new sample entry before then you would lose the information of how long it really was -- it will alias to something modulo the maximum time. You can reprogram the timeMax via the network interface.
-
-In digital mode we also accumulate the total time in High and Low state. This is bordering on something that YOU should do rather than the sensor. However, it's useful sometimes because this will accumulate the correct time even if you don't poll the device often enough. Time is accumulated in seconds.msecs granularity but only reported in seconds (it won't wrap around 32 bits for 130 years). You have to surf/parse the programming table JSON object to get this reading.
 
 ## Network support
 The code uses DHCP to get an IP address. I recommend you set up a static DHCP address in your home router and assign a hostname to the device that way. 
