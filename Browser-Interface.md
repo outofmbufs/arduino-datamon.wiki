@@ -32,6 +32,8 @@ The `Now` value reported is milliseconds since boot of the device. It wraps in j
 
    uptimeInMsec = ("wrap-arounds" * (4 * 1024 * 1024 * 1024)) + "Now"
 
+The `pack-masked` value isn't really useful for anything; I needed to know that at one point during development and debugging but it really shouldn't be in the report any more. Ignore it.
+
 The format of the sample data is: 
 
    pin {pin#} = {inputReading} @ {timestamp} deltaT {dT} ID {Major.Minor}
@@ -69,8 +71,9 @@ pin 2 = 1021 @ 12416 deltaT 10534656 ID 0.2
 
 Using this data and the deltaT values we can reconstruct the full history of pin 2 as recorded in the sample buffer (how or why specific values were recorded is controlled by the programming; see [Programming](https://github.com/outofmbufs/arduino-datamon/wiki/Programming-Interface) for details of that).
 
-* 18866048 milliseconds ago, or approximately 5.2 hours ago, pin 2 had value 232.
+* 18866048 milliseconds ago, or approximately 5.2 hours ago, a programming event triggered and recorded pin 2 with a value of 232.
 * 3773184 milliseconds prior to THAT, pin 2 had value 850.
 * 23373568 msec prior to THAT, pin 2 was 1023.
 * 36000000 msec prior to THAT, pin 2 was also 1023. Indeed at this point in the log we see a number of entries that were made with the timeMax deltaT; this represents a long stretch of time that the pin did not meet a sampling criteria but entries were forced into the sample buffer anyway because the 19 bit timestamps in the sample buffer "wrap" approximately every 18 hours and if entries were not forced then we wouldn't be able to tell the different between, for example, a 1 hour delta and a 19 hour delta (both would alias to the same timestamp in the sample buffer). In this particular example the timeMax setting was 36000000 which is 10 hours (more often than necessary; the exact wrap time is 0x7FFFF units of 128 msecs which is 67108736 milliseconds or just slightly more than 18.6 hours).
 
+Before going any deeper into how to interpret and make use of this data I want to emphasize that a [JSON interface](https://github.com/outofmbufs/arduino-datamon/wiki/JSON) exists and you can get programmatic access to this data without having to screen-scrape the HTML output in these browser reports.
