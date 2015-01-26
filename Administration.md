@@ -2,7 +2,7 @@
 The following URLs perform administrative functions on the device. There is no security implemented at all.
 
 * `http://monitor/r` resets the ring buffer to its initialized state. All recorded data is lost.
-* `http://monitor/write-eeprom` writes the current programming information to EEPROM. It will be loaded into memory automatically whenever the device reboots. This URL is case sensitive (on purpose) and must be spelling/cased exactly as shown.
+* `http://monitor/write-eeprom` writes the current programming information (as reported by `/p`) to EEPROM. The saved programs will be loaded into memory automatically whenever the device reboots. This URL is case sensitive (on purpose) and must be spelling/cased exactly as shown.
 * `http://monitor/ZAP-eeprom` clears the current programming and the saved mac address from EEPROM. The mac address built into the code will be rewritten into EEPROM (and used as the mac address) at the next boot. This URL is case sensitive (on purpose) and must be spelling/cased exactly as shown.
 
 ## About mac addresses
