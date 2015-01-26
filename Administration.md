@@ -14,8 +14,9 @@ Once you have the magic string in the EEPROM indicating a stored mac address is 
 
 1. Edit the source code and put the correct value into the `mac[]` bytes array.
 1. Load this code onto your arduino. Note: this will NOT, by itself, change the mac address as the mac address will still be coming from EEPROM (unless this is your first time ever loading the code, in which case you are now done).
-1. Save your programming information. Use the `/p` URL and copy all of the programming strings it displays (this is a pain, you have to manually select just the programming string from each line and save it away).
+1. **Manually** save your programming information. Use the `/p` URL and copy all of the programming strings it displays (this is a pain, you have to manually select just the programming string from each line and save it away).
 1. Browse the `http://monitor/ZAP-eeprom` URL. This will erase the stored mac address in the EEPROM (and also erase your saved programming information, which is why you saved it).
 1. Reboot or power cycle the arduino. This is very important. **Do NOT use write-eeprom before you reboot.** The goal here is to make the software reboot while there is no magic string in the EEPROM. When the software starts up and doesn't find the magic string in EEPROM it uses (and saves) the `mac[]` address programmed into the source. If you do a write-eeprom after the ZAP-eeprom without an intervening reboot then you still will end up with the previous (old/saved-in-EEPROM) mac address instead of the one programmed into the software.
+1. **Manually** restore your programming information by pasting each of the `/p?n=whatever` query strings you saved earlier.
 
 Do this if, for example, you downloaded the software and ran it before you realized you were supposed to put your Ethernet shield's mac address into the `mac[]` variable in the source. Edit the source and use the above procedure to correct that problem.
