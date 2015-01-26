@@ -63,3 +63,22 @@ It may be tempting to "just know" that the JSON object for pin N is at URL `/j/N
 The software computes the DeltaT value for you so that you don't have to worry about "getting it right" when the timestamp values wrap-around. DeltaT is always correct. If you instead decide to perform the subtraction of two absolute time stamps yourself, be careful to make sure you handle the wrap-around case correctly. The easiest way to do that is to use DeltaT :)
 
 If your power source is stable the device can stay up for months on end and since the timestamps wrap in just under 50 days wrap-around is something you will definitely see on occasion.
+
+## Programming Information
+In addition to the query strings, already explained elsewhere, the programming information contains:
+* `DigitalHighAccumulator` is only meaningful for DIGITAL mode programs. The amount of time (in seconds) that the input has been monitored as being in the High state. Measured in seconds (it is accumulated in milliseconds internally but only reported out in seconds). The way this is stored internally it will not wrap for 130 years.
+* `DigitalLowAccumulator` is the same as DigitalHighAccumulator but for the Low state.
+* `Mode` is ANALOG or DIGITAL ('v' or 'd' in the query string)
+* `PreviousVal` is the most recently sampled (recorded) value. In DIGITAL mode this is used to determine whether the state is High or Low and which hysteresis threshold to use. In ANALOG mode this is used to determine whether the current reading meets the threshold of change to trigger a new sample storage.
+* `PreviousTime` is the timestamp associated with `PreviousVal`. It is also used to implement the timeMax policy.
+
+## Status Information
+* `BufSize` tells you how many data points can be stored in the ring buffer. You set the maximum at compile time but the program might reduce it at run time depending on how much RAM your Arduino has.
+* `BufWraps` tells you how many times the ring buffer has wrapped around.
+* `MemAvail` tells you how many bytes are left for malloc and the stack after the program has started operating. This is usually alarmingly small (like the 355 shown here) though "small" is relative (there is only 2K of memory in the entire device on a standard/small Arduino). It should never change.
+* `MemAvailChanges` the program checks MemAvail every time through the main loop and records how many times it changes. It never should; this should always be zero.
+* `PackWrapConstant` is simply 0x80000; i.e., it tells you how big the 19 bit field is. There's no really good reason to report this; it is leftover from early development/debugging.
+* `Revision` is the revision string (duh)
+* `Now` is the "current time" which is really just the uptime of the device, measured in milliseconds.
+* `UptimeWraps` is incremented by one every time `Now` wraps around. This happens in just under 50 days.
+   
