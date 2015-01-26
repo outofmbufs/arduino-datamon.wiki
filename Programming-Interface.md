@@ -1,4 +1,22 @@
-# Programming Interface
+# Event Programming
+Readings go into the ring buffer based on an event program which operates either in ANALOG mode or DIGITAL mode.
+
+In ANALOG ("SAMPLE_LEVEL") mode, samples are only recorded ("trigger") if they meet these criteria:
+* at least `timeThreshold` msecs has elapsed since last trigger
+* the value has changed by at least `deltaThreshold`
+
+In DIGITAL ("SAMPLE_DIGITAL") mode, samples are only recorded if:
+* at least `timeThreshold` msecs has elapsed since last trigger
+* if current state is Low, the value is greater than or equal to `digitalHigh`
+* if current state is High, the value is less than or equal to `digitalLow`
+
+This allows you to implement digital hysteresis if desired by setting different thresholds for low->high vs high->low transition. Of course you can set both thresholds to be identical if that makes sense for your application.
+
+In either mode a sample will be recorded at least every "timeMax" milliseconds. By default, timeMax is set to a number that is just below the time wraparound maximum (approximately 18 hours). This covers the case where an input doesn't trigger for longer than the wraparound time. If we didn't force a new sample entry before then you would lose the information of how long it really was -- it will alias to something modulo the maximum time. You can reprogram the timeMax via the network interface.
+
+So, for example, in my basement light application I have a photosensor hooked to an analog input on my Arduino. I have experimentally determined what the appropriate threshold is for lights on versus lights off. I set up a DIGITAL mode program to record an event in the sample buffer whenever the light state changes. Given that the sample buffer has 248 entries and the lights don't (usually haha) go on/off very often, this gives me quite a bit of "look back" as to when my basement lights have been on or off. And, of course, I can poll the device periodically to extract this data and build an even longer external log if I so desire.
+
+## Program Slots
 There are five "slots", numbered 0..4, for programming the device; each slot represents one set of criteria for recording a sample. Each individual slot operates on one input pin which you set as part of the parameters for that program slot.
 
 The number of slots is determined at compile time; you can change it for your application. Each additional slot reduces (slightly) the amount of memory available for the sample buffer.
@@ -7,6 +25,8 @@ You program a particular slot by doing a GET (sorry) on /p with a query string. 
 * `n={slotnum}.d.{ ... params ... }` - set a DIGITAL program
 * `n={slotnum}.v.{ ... params ... }` - set an ANALOG program
 * `n={slotnum}.x` - delete program from {slotnum}
+
+
 
 ## DIGITAL PROGRAM QUERY STRING FORMAT
 To set up a DIGITAL monitoring program, the query string format is:
@@ -31,6 +51,8 @@ So, for example, entering this into your browser:
     http://monitor/p?n=0.d.2.925.850.500.basement.36000000
 
 would program slot 0 to operate in DIGITAL mode, with the digitalHigh threshold being 925, the digitalLow threshold 850, and timeDelta 500 milliseconds. The input is on pin 2 which has been given the name "basement". A sample is recorded every 36000 seconds (10 hours) no matter what (even if there has been no high/low transition during that time). DIGITAL programs start out in the Low state, so if we set that program no data will be recorded in the sample buffer until pin reaches a value of 925 (or higher), at which point the pin reading (probably 925, but it might slew higher before it gets sampled) will be stored in the sample buffer along with the timestamp. At that point the pin is in High state, and again no data will be recorded in the sample buffer until the pin goes down to 850 (or below). Each time a sample is recorded no further samples will be recorded for 500 milliseconds. Finally, as mentioned, every 10 hours (36000000 milliseconds) a sample will be recorded no matter what.
+
+In digital mode we also accumulate the total time in High and Low state. This is bordering on something that YOU should do rather than the sensor. However, it's useful sometimes because this will accumulate the correct time for the states regardless of whether you have been polling the device frequently enough to avoid ring buffer recycling. Time is accumulated in seconds.msecs granularity but only reported in seconds (it won't wrap around 32 bits for 130 years). This data is only reported in the JSON object, not the human-readable web page.
 
 ## ANALOG PROGRAM QUERY STRING FORMAT
 To set up an ANALOG monitoring program, the query string format is:
@@ -76,4 +98,3 @@ The times that are recorded in the sample buffer are in ticks of 128 millisecond
 
 State information is stored per-program slot, so each program operates independently. So it works just fine if you want two separate programs to monitor the same pin for some reason. Perhaps one in DIGITAL mode for a definitive reading and one in ANALOG mode for a debugging/testing/analysis reading. This will work, and the two slot programs will each maintain their own separate ideas of state. HOWEVER note that the sample buffer entries are only identified by pin number (not slot number), so you (probably) won't be able to tell which particular program triggered a specific data log entry for a pin. You will just get a stream of pin readings merged from both programs.
 
-In digital mode we also accumulate the total time in High and Low state. This is bordering on something that YOU should do rather than the sensor. However, it's useful sometimes because this will accumulate the correct time for the states regardless of whether you have been polling the device frequently enough to avoid ring buffer recycling. Time is accumulated in seconds.msecs granularity but only reported in seconds (it won't wrap around 32 bits for 130 years). This data is only reported in the JSON object, not the human-readable web page.
