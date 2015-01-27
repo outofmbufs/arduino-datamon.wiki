@@ -14,6 +14,30 @@ where:
 
 The goal of packing the data this way is to maximize the number of samples that can be stored in the ring buffer even on small (standard) 2K RAM Arduino boards. Currently the ring buffer can hold 248 entries (992 bytes of memory) even on a 2K Arduino (the remainder of memory being needed for program stack, HTTP/network buffers, etc).
 
+## Sample output from web server
+The code implements a web server so you can see the current data states from any web browser. Here is an example output from my current set up. Pin 2 is my basement light sensor and this report is telling me the history of when my basement lights have been on or off recently:
+
+```
+Now: 455119899 pack-masked: 52466688 uptime wrap-arounds: 0
+pin 2 = 850 @ 40658944 deltaT 11807744 ID 0.51
+pin 2 = 1020 @ 15158272 deltaT 25500672 ID 0.47
+pin 2 = 925 @ 46267136 deltaT 36000000 ID 0.43
+pin 2 = 232 @ 25314176 deltaT 20952960 ID 0.42
+pin 2 = 850 @ 21540992 deltaT 3773184 ID 0.40
+pin 2 = 1023 @ 65276288 deltaT 23373568 ID 0.37
+pin 2 = 1023 @ 29276288 deltaT 36000000 ID 0.33
+pin 2 = 1023 @ 60385152 deltaT 36000000 ID 0.31
+pin 2 = 1019 @ 24385152 deltaT 36000000 ID 0.27
+pin 2 = 1021 @ 55494016 deltaT 36000000 ID 0.23
+pin 2 = 1019 @ 19494016 deltaT 36000000 ID 0.19
+pin 2 = 926 @ 50602880 deltaT 36000000 ID 0.15
+pin 2 = 850 @ 30816256 deltaT 19786624 ID 0.13
+pin 2 = 1019 @ 4903168 deltaT 25913088 ID 0.9
+pin 2 = 925 @ 36012032 deltaT 36000000 ID 0.5
+pin 2 = 850 @ 10547072 deltaT 25464960 ID 0.4
+pin 2 = 1021 @ 12416 deltaT 10534656 ID 0.2
+```
+I surfed "http://monitor/2" to get this report; "monitor" is the hostname of the sensor and I just happen to know I've set up pin 2 as my basement light sensor. Of course this is basically a raw data dump of the arduino's ring buffer; I also wrote some small programs to intepret this data and generate human-readable reports such as "the basement light has been on for 3.2 hours today".
 
 ## Network support
 The code uses DHCP to get an IP address. I recommend you set up a static DHCP address in your home router and assign a hostname to the device that way. 
