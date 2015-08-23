@@ -18,7 +18,7 @@ In either mode a sample will be recorded at least every "timeMax" milliseconds. 
 I have a photosensor in my basement simply to detect whether the lights are on or off down there; I have connected this sensor to an analog input on my Arduino. I have experimentally determined what the appropriate threshold is for lights on versus lights off. I set up a DIGITAL mode program to record an event in the sample buffer whenever the light state changes. Given that the sample buffer has 248 entries and the lights don't (usually haha) go on/off very often, this gives me quite a bit of "look back" as to when my basement lights have been on or off. And, of course, I can poll the device periodically to extract this data and build an even longer external log if I so desire.
 
 ## Program Slots
-There are five "slots", numbered 0..4, for programming the device; each slot represents one set of criteria for recording a sample. Each individual slot operates on one input pin which you set as part of the parameters for that program slot.
+The number of program slots is compiled-in at build time (default is four). The first slot is number 0, the second is number 1, and so forth. Each program slot represents one set of criteria for recording a sample. Each individual slot operates on one input pin which you set as part of the parameters for that program slot.
 
 The number of slots is determined at compile time; you can change it for your application. Each additional slot reduces (slightly) the amount of memory available for the sample buffer.
 
